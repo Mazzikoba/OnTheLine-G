@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>ON THE LINE · OFFICIAL LIVE WEIGH-IN</title>
+<link rel="stylesheet" href="css/arena.min.css?v=5d3fefa">
+</head>
+<body>
+<div id="pcShell">
+<div id="viewport">
+  <canvas id="stageCanvas"></canvas>
+  <div class="broadcast-vignette"></div>
+
+  <header class="hud-top">
+    <div class="hud-top-row">
+      <div class="live-cluster">
+        <div class="live-pill"><span class="live-dot"></span>LIVE</div>
+        <div class="stage-tag" id="hudStageTag">ROUND 01 · 조과 체크</div>
+      </div>
+      <div class="hud-ctrl">
+        <button class="icon-btn" id="btnMute" title="사운드 켜기/끄기">🔊</button>
+        <button class="icon-btn" id="btnExit" title="종료">✕</button>
+      </div>
+    </div>
+    <div class="vs-bar">
+      <div class="vs-side me">
+        <span class="vs-name" id="hudMyName">챔피언 조사</span>
+        <span class="vs-score" id="hudMyScore">0.00</span>
+      </div>
+      <div class="vs-mid">
+        <b>VS</b>
+        <div class="vs-dots">
+          <span id="dot0" class="active"></span>
+          <span id="dot1"></span>
+          <span id="dot2"></span>
+        </div>
+      </div>
+      <div class="vs-side foe">
+        <span class="vs-name" id="hudFoeName">라이벌 고수</span>
+        <span class="vs-score" id="hudFoeScore">0.00</span>
+      </div>
+    </div>
+    <div class="tank-strip" id="tankStrip">
+      <div class="tank-cell me"><span class="tank-lbl">MY</span><span class="tank-num" id="tankMyCnt">0</span></div>
+      <div class="tank-phase-pill foe" id="tankPhasePill">RIVAL TANK</div>
+      <div class="tank-cell foe"><span class="tank-lbl">RIVAL</span><span class="tank-num" id="tankFoeCnt">0</span></div>
+    </div>
+    <div class="top-toast" id="topToast">
+      <span class="toast-text" id="toastText">공식 계측 무대 연결 중...</span>
+      <span class="toast-badge" id="toastBadge" style="display:none;"></span>
+    </div>
+  </header>
+
+  <div id="stageUi"></div>
+
+  <div id="stinger">
+    <div class="stinger-box">
+      <div class="stinger-kicker" id="stKicker">ROUND 01</div>
+      <div class="stinger-title" id="stTitle">조과 카운트</div>
+      <div class="stinger-sub" id="stSub">마릿수가 많은 쪽 승리 · 최대 100 PT</div>
+      <div class="stinger-hint">탭하면 바로 시작</div>
+      <div class="stinger-bar" id="stBar"></div>
+    </div>
+  </div>
+
+  <img id="mcPerson" class="mc-person" src="assets/img/venue_mc.webp" alt="" aria-hidden="true">
+  <div id="mcLine" class="mc-line" aria-live="polite">
+    <span class="mc-tag">사회자</span><span class="mc-text" id="mcText"></span>
+  </div>
+
+  <div id="ceremony">
+    <div class="cer-banner" aria-hidden="true">
+      <img src="assets/img/venue_banner.webp" alt="">
+      <div class="cer-banner-text"><b>ON THE LINE</b><span>감성돔 계측 대회</span></div>
+    </div>
+    <div class="cer-podium" id="cerPodium" aria-hidden="true">
+      <img src="assets/img/weigh_podium.webp" alt="">
+      <div class="pd-row"><span class="pd p1"><i>1위</i><b id="cerP1"></b></span><span class="pd p2"><i>2위</i><b id="cerP2"></b></span></div>
+    </div>
+    <div class="cer-headline win" id="cerHeadline">🏆 챔피언 조사 최종 승리!</div>
+    <div class="cer-vs-box" id="cerVsBox"></div>
+    <div class="cer-rp-box" id="cerRpBox"></div>
+    <div class="cer-table" id="cerTable"></div>
+    <button class="cta-btn" id="cerCloseBtn">로비로 돌아가기</button>
+  </div>
+</div>
+
+</div>
+
+<script src="js/arena.min.js?v=5d3fefa"></script>
+</body>
+</html>

@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#061522" />
+<title>ON THE LINE G · 바다낚시 시뮬레이터</title>
+<meta name="author" content="NoJam25 Studio">
+<link rel="stylesheet" href="css/app.min.css?v=5d3fefa">
+<meta name="copyright" content="© 2026 NoJam25 Studio. All rights reserved.">
+  <script src="vendor/supabase.min.js"></script>
+</head>
+<body>
+<div id="app" class="pre-entry">
+  
+  <div id="titleScreen" class="title-screen" role="button" aria-label="터치해서 시작하기">
+    <div class="title-hero" aria-hidden="true">
+      <div class="title-eyebrow">G EDITION · NoJam25 Studio</div>
+      <div class="title-wordmark">ON THE LINE</div>
+      <div class="title-hairline"></div>
+      <div class="title-sub">바다낚시 시뮬레이터</div>
+    </div>
+    <div class="title-gate" id="titleGate">
+      <div class="tg-brand-line">
+        <span>ON THE LINE G</span>
+        <span class="tg-sync-tag" id="tgSyncTag" style="display:none;">CLOUD SYNC</span>
+      </div>
+      
+      <div id="tgGuestPane">
+        <div class="tg-btn-row">
+          <button type="button" class="tg-btn primary" id="btnTitleLogin">기존 계정으로 로그인</button>
+          <button type="button" class="tg-btn secondary" id="btnTitleSignup" style="display:none">회원가입</button>
+        </div>
+        <div class="tg-divider">또는</div>
+        <button type="button" class="tg-guest-btn" id="btnTitleGuestEnter">게스트 체험 · 이 기기에만 저장 →</button>
+      </div>
+      
+      <div id="tgLoggedPane" style="display:none;">
+        <div class="np-plate framed" id="tgNameplate"></div>
+        <button type="button" class="tg-btn launch" id="btnTitleLaunch" style="margin-top:9px;">출조하기</button>
+        <div class="tg-foot-row">
+          <button type="button" class="tg-link" id="btnTitleManage">계정 관리 · 전환</button>
+        </div>
+      </div>
+    </div>
+    <div class="title-copy" aria-label="저작권 표기">
+      <div class="tc-studio"><span class="tc-rule"></span><span class="tc-mark">NOJAM25</span><span class="tc-name">STUDIO</span><span class="tc-rule"></span></div>
+      <div class="tc-legal">© 2026 NoJam25 Studio · All rights reserved.</div>
+    </div>
+  </div>
+  <canvas id="oceanGlCanvas"></canvas>
+  <canvas id="gameCanvas"></canvas>
+  <div class="bite-vignette" id="biteVignette"></div>
+  <div class="slowmo-vignette" id="slowmoVignette"></div>
+  <div class="cinema-bar top" id="cinemaBarTop"></div>
+  <div class="cinema-bar bottom" id="cinemaBarBottom"></div>
+  <div class="break-overlay" id="breakOverlay">
+    <div class="break-word">Break!</div>
+  </div>
+  <div class="deep-hook-overlay" id="deepHookOverlay">
+    <div class="deep-hook-word">Deep Hook!</div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <div class="calib-card" id="calibCard">
+    <div class="calib-title" id="calibTitle">자이로 보정</div>
+    <div class="calib-sub" id="calibSub"></div>
+    <div class="calib-bar"><i id="calibBar"></i></div>
+  </div>
+  <div class="dbg-overlay" id="dbgOverlay"></div>
+  <div class="tut-coach" id="tutCoach" role="status" aria-live="polite">
+    <div class="tut-head">
+      <span class="tut-step" id="tutStep">1/5</span>
+      <button class="tut-skip" id="tutSkip" type="button">건너뛰기 ✕</button>
+    </div>
+    <div class="tut-main">
+      <div class="tut-demo" id="tutDemo"></div>
+      <div class="tut-text">
+        <div class="tut-title" id="tutTitle"></div>
+        <div class="tut-body" id="tutBody"></div>
+        <div class="tut-tip" id="tutTip"></div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="tutIntro" style="z-index:66;">
+    <div class="menu-card">
+      <div class="creel-header" style="margin-bottom:6px;">
+        <div class="creel-title">처음이세요?</div>
+      </div>
+      <div class="tut-card-body">1분이면 첫 감성돔을 올릴 수 있어요. 연습용 물고기는 약하고, 줄도 쉽게 터지지 않게 도와드려요.</div>
+      <ul class="tut-list">
+        <li><b>1</b><span>던지기 — 찌를 바다로 날려요</span></li>
+        <li><b>2</b><span>기다리기 — 'Hit'가 뜰 때까지 참아요</span></li>
+        <li><b>3</b><span>챔질 — 바늘을 걸어요</span></li>
+        <li><b>4</b><span>버티며 감기 — 물고기를 지치게 해요</span></li>
+        <li><b>5</b><span>랜딩 — 뜰채로 건져요</span></li>
+      </ul>
+      <div class="tut-mode" id="tutIntroMode"></div>
+      <div class="tut-btns">
+        <button class="primary-btn" id="tutIntroStart" type="button">튜토리얼 시작</button>
+        <button class="tut-ghost" id="tutIntroSkip" type="button">이미 해봤어요 · 건너뛰기</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="tutDone" style="z-index:66;">
+    <div class="menu-card">
+      <div class="creel-header" style="margin-bottom:6px;">
+        <div class="creel-title">튜토리얼 완료</div>
+      </div>
+      <div class="tut-card-body">첫 물고기를 올렸어요. 이제 더 큰 놈을 노려보세요.</div>
+      <ul class="tut-list">
+        <li><b>★</b><span>25m 이상 멀리 던지면 대물이 잘 물어요</span></li>
+        <li><b>★</b><span>'Hit' 직후 바로(0.1~0.8초) 당기면 Deep Hook 보너스</span></li>
+        <li><b>★</b><span>새벽·노을엔 입질이 빨라요 (☰ 메뉴에서 시간대 변경)</span></li>
+        <li><b>★</b><span>☰ 메뉴에서 감도·진동 설정, 튜토리얼 다시보기</span></li>
+      </ul>
+      <div class="tut-btns">
+        <button class="primary-btn" id="tutDoneBtn" type="button">낚시하러 가기</button>
+      </div>
+    </div>
+  </div>
+  <div class="edge-pull-glow left" id="edgeGlowLeft"></div>
+  <div class="edge-pull-glow right" id="edgeGlowRight"></div>
+  <div class="danger-vignette" id="dangerVignette"></div>
+  <div class="pan-compass" id="panCompass">
+    <div class="pan-compass-track">
+      <div class="pan-compass-center"></div>
+      <div class="pan-compass-view" id="panCompassView"></div>
+      <div class="pan-compass-fish" id="panCompassFish"></div>
+    </div>
+  </div>
+
+  
+  <div class="top-hud">
+    <div class="pill-group">
+      <div class="pill-row">
+        <button id="btnMenu" class="glass-btn" type="button" aria-label="메뉴">☰</button>
+        <button id="btnHudLobby" class="glass-btn hud-lobby-btn" type="button" aria-label="로비로 나가기" title="오션 라운지 로비"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5"/><path d="M6.5 9.5V19a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V9.5"/><path d="M10 20v-5.2a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V20"/></svg></button>
+        <button id="btnHudFs" class="glass-btn hud-fs-btn fs-toggle-btn" type="button" aria-label="전체화면 전환" title="전체화면"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
+        <button id="btnGyro" class="mode-pill-toggle" type="button" aria-label="터치/자이로 조작 전환">
+          <span class="mode-pill-thumb"></span>
+          <span class="mode-seg touch-seg" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              
+              <path d="M5.5 7.5 L5.5 16.5" stroke-width="1.6" stroke-opacity="0.9" />
+              <path d="M3.5 9.5 L5.5 7.2 L7.5 9.5" stroke-width="1.6" />
+              <path d="M3.5 14.5 L5.5 16.8 L7.5 14.5" stroke-width="1.6" />
+              
+              <path d="M13.2 12.2 V6.8 a1.4 1.4 0 0 1 2.8 0 v4.6" />
+              <path d="M16 10.6 a1.3 1.3 0 0 1 2.5 0.4 v3.8 c0 2.9-1.9 5.2-4.7 5.2 h-1.4 c-1.6 0-2.8-0.9-3.6-2.3 l-1.1-2.1 a1.2 1.2 0 0 1 1.9-1.4 l1.6 1.2 v-3.2" />
+            </svg>
+          </span>
+          <span class="mode-seg gyro-seg" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              
+              <rect x="8.2" y="4.5" width="7.6" height="15" rx="1.8" transform="rotate(-14 12 12)" />
+              <line x1="11.2" y1="16.4" x2="13.4" y2="15.8" stroke-width="1.6" />
+              
+              <path d="M4.2 14.8 A8.8 8.8 0 0 1 4.8 7.8" stroke-width="1.5" />
+              <path d="M3.0 8.5 L4.9 7.4 L5.9 9.3" stroke-width="1.5" />
+              <path d="M19.8 9.2 A8.8 8.8 0 0 1 19.2 16.2" stroke-width="1.5" />
+              <path d="M21.0 15.5 L19.1 16.6 L18.1 14.7" stroke-width="1.5" />
+            </svg>
+          </span>
+        </button>
+        <button id="btnRanked" class="glass-btn ranked-btn" type="button" aria-label="랭킹전"><span class="rk-ic">⚔</span><span id="rkBtnText">랭킹전</span></button>
+        <div style="display:none;">
+          <button id="btnSound" type="button">🔊</button>
+          <button id="btnCreel" type="button"><span id="creelCountBadge">0</span></button>
+          <button id="btnOceanTheme" type="button">🌊</button>
+          <button id="btnSeason" type="button">🏆</button>
+          <button id="btnQuickFight" type="button">⚡</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="center-hud" id="centerHud" style="opacity:0;">
+      <div class="dist-box" id="distBox">
+        <span id="distVal">20.0m</span>
+        <span class="depth-pill" id="depthVal">수심 6.8m</span>
+      </div>
+    </div>
+  </div>
+
+
+  
+  <div class="side-gauge left" id="tensionGaugeBox" style="opacity:0;">
+    <div class="gauge-fill" id="tensionFill" style="background:#22c55e;"></div>
+    <div class="gauge-label">DRAG</div>
+  </div>
+
+  
+  <div class="side-gauge right" id="reelGaugeBox" style="opacity:0;">
+    <div class="gauge-fill" id="reelFill" style="background:#38bdf8;"></div>
+    <div class="gauge-label">REEL</div>
+  </div>
+
+  
+  <div class="cast-dock" id="castDock">
+    <div class="cast-meter-pill" id="castMeterPill">
+      <span class="cast-meter-dist" id="castMeterDist">20.0m</span>
+      <span class="cast-meter-tag" id="castMeterTag">장타 대물권</span>
+    </div>
+
+    <div class="cast-minimal-caption" id="castCaption">↑ 위로 스와이프 · 캐스팅 (12~30m)</div>
+  </div>
+
+  
+  <div class="hud-guide-hint" id="hudGuideHint" aria-live="polite"></div>
+
+  
+  <div class="hit-overlay" id="hitOverlay">
+    <div class="hit-stage">
+      <div class="hit-word">Hit</div>
+    </div>
+  </div>
+
+  
+  <div class="landing-overlay" id="landingOverlay" role="button" aria-label="랜딩">
+    <div class="landing-glass-btn">
+      <svg class="landing-net-svg" viewBox="0 0 32 32" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="19" cy="11" rx="8.5" ry="5.5" transform="rotate(-24 19 11)" />
+        <path d="M12.2 14.2 C13.5 20.5, 21.5 21.5, 25.6 14.4" stroke-opacity="0.7" stroke-width="1.3" />
+        <path d="M15.5 15.8 L17.8 19.2 M21.2 14.8 L20.4 18.8" stroke-opacity="0.55" stroke-width="1.1" />
+        <line x1="11.5" y1="14.6" x2="4.5" y2="27.5" stroke-width="2.2" />
+      </svg>
+      <span class="landing-sub-tag">LAND</span>
+    </div>
+  </div>
+
+  
+  <div class="fail-banner" id="failBanner">
+    <div class="fail-banner-title" id="failTitle">수중여 잠입</div>
+    <div class="fail-banner-sub" id="failSub">먼 여밭에 감겨 도주</div>
+  </div>
+
+  
+  <div class="modal-backdrop" id="resultModal">
+    <div class="ruler-modal-card">
+      <div class="result-top-tag" id="resultBadge">갯바위 감성돔</div>
+      <div class="overdrive-banner" id="overdriveBanner"></div>
+      <div class="ruler-canvas-wrap">
+        <canvas id="rulerFishCanvas"></canvas>
+      </div>
+      <div class="result-size" id="resultSize">48.5 cm</div>
+      <div class="result-sub" id="resultWeight">1.92 kg · 20.0m 랜딩</div>
+      <div class="taunt-box" id="tauntBox">
+        <div class="taunt-label">SEASON 1 NEW LEADER · 친구들에게 남길 한 줄 도발</div>
+        <div class="taunt-row">
+          <input id="tauntInput" class="taunt-input" type="text" maxlength="24" placeholder="예: 이 바다는 내가 접수함" />
+          <button id="btnSaveTaunt" class="taunt-save-btn" type="button">박제</button>
+        </div>
+      </div>
+      <div class="merchant-card" id="merchantCard" style="display:none;">
+        <div class="merchant-top">
+          <div class="merchant-ava" id="merchantAva"><img id="merchantImg" alt="상인" /></div>
+          <div class="merchant-meta">
+            <div class="merchant-role" id="merchantRole">어판장 중매인 · 실시간 시세 감정</div>
+            <div class="merchant-quote" id="merchantQuote">싱싱한 감성돔이네! 바로 매입할게.</div>
+          </div>
+        </div>
+        <div class="merchant-price-row">
+          <span class="merchant-tags" id="merchantTags">기본 감정가</span>
+          <span class="merchant-cr" id="merchantCr">+0 CR</span>
+        </div>
+      </div>
+      <button class="primary-btn" id="btnRetry" type="button">확인</button>
+    </div>
+  </div>
+
+  
+  <div class="modal-backdrop" id="creelModal">
+    <div class="creel-card">
+      <div class="creel-header">
+        <div class="creel-title">조과 어망</div>
+        <button class="creel-close" id="btnCloseCreel" type="button">✕</button>
+      </div>
+      <div class="creel-summary">
+        <div class="creel-stat">
+          <div class="creel-stat-label">총 마릿수</div>
+          <div class="creel-stat-val" id="creelTotalCount">0마리</div>
+        </div>
+        <div class="creel-stat">
+          <div class="creel-stat-label">최대 기록</div>
+          <div class="creel-stat-val gold" id="creelMaxSize">-</div>
+        </div>
+        <div class="creel-stat">
+          <div class="creel-stat-label">5짜 대물</div>
+          <div class="creel-stat-val" id="creelTrophyCount">0마리</div>
+        </div>
+      </div>
+      <div class="creel-list" id="creelList"></div>
+      <button class="primary-btn" id="btnCloseCreelBottom" type="button">닫기</button>
+    </div>
+  </div>
+
+  
+  <div class="modal-backdrop" id="seasonModal">
+    <div class="season-card otl-rank-modal">
+      <div class="creel-header" style="margin-bottom:10px;">
+        <div class="creel-title otl-rank-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e5c17d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          <span>주간 시즌 랭킹 · S1</span>
+        </div>
+        <button class="creel-close otl-close-btn" id="btnCloseSeason" type="button" aria-label="닫기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="season-meta-row otl-rank-meta">
+        <span id="seasonCountdownText">정산까지 3일 13시간</span>
+        <span class="season-meta-pill otl-tide-pill" id="seasonTideBadge">본류 물때 보통</span>
+      </div>
+      <div class="otl-rank-tabs" role="tablist">
+        <button type="button" class="otl-rank-tab active" id="tabRankBigFish" data-rank-tab="bigfish" role="tab" aria-selected="true">대물 랭킹</button>
+        <button type="button" class="otl-rank-tab" id="tabRankWeight" data-rank-tab="weight" role="tab" aria-selected="false">총중량</button>
+        <button type="button" class="otl-rank-tab" id="tabRankTourney" data-rank-tab="tourney" role="tab" aria-selected="false">토너먼트</button>
+      </div>
+
+      <div id="seasonPaneRank">
+        <div class="throne-card otl-throne-card" id="throneCard"></div>
+        <div class="rank-list otl-rank-list" id="seasonRankList"></div>
+      </div>
+
+      <button class="otl-modal-close-btn" id="btnCloseSeasonBottom" type="button">닫기</button>
+    </div>
+  </div>
+
+  
+  <div class="modal-backdrop" id="gearModal">
+    <div class="season-card">
+      <div class="creel-header" style="margin-bottom:10px;gap:8px;">
+        <div class="creel-title" style="white-space:nowrap;">라커룸 · 상점</div>
+        <div style="display:flex;align-items:center;gap:7px;flex-shrink:0;">
+          <span class="rpg-wallet" id="rpgWalletVal">💰 0 CR</span>
+          <button class="creel-close" id="btnCloseGear" type="button">✕</button>
+        </div>
+      </div>
+
+      <div class="gear-stage-wrap">
+        <div class="gear-stage">
+          <canvas id="gearPreviewCanvas"></canvas>
+          <div class="gear-stage-top">
+            <span class="gear-stage-title" id="gearStageTitle">매트 카본</span>
+            <span class="gear-stage-type" id="gearStageType">낚싯대 마감</span>
+          </div>
+          <div class="gear-stage-bot" style="display:flex;align-items:center;justify-content:space-between;gap:6px;width:calc(100% - 22px);">
+            <span class="gear-stage-badge" id="gearStageBadge">장착중</span>
+            <span class="gear-stage-stat" id="gearStageStat" style="display:none;"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rpg-hub-tabs" id="rpgHubTabs">
+        <button type="button" class="rpg-hub-tab active" data-htab="equip">내 장비 (6)</button>
+        <button type="button" class="rpg-hub-tab" data-htab="shop">채비 상점</button>
+        <button type="button" class="rpg-hub-tab" data-htab="inv">보관함 <span id="rpgInvCnt">(0)</span></button>
+        <button type="button" class="rpg-hub-tab" data-htab="honor">외형·칭호</button>
+      </div>
+
+      <div id="rpgPaneMain" class="rpg-pane-main"></div>
+
+      <div id="rpgPaneHonorWrap" style="display:none;">
+      <div class="gear-cat-tabs" id="gearCatTabs">
+        <button type="button" class="gear-cat-tab active" data-gcat="all">전체</button>
+        <button type="button" class="gear-cat-tab" data-gcat="rod">낚싯대</button>
+        <button type="button" class="gear-cat-tab" data-gcat="reel">릴</button>
+        <button type="button" class="gear-cat-tab" data-gcat="float">구멍찌</button>
+        <button type="button" class="gear-cat-tab" data-gcat="ruler">계측자</button>
+      </div>
+
+      <div id="seasonPaneHonor">
+        <div class="honor-section" data-gsec="profile">
+          <div class="honor-label"><span>조사 닉네임</span></div>
+          <input id="seasonNickInput" class="nick-input" type="text" maxlength="8" placeholder="닉네임" />
+        </div>
+        <div class="honor-section" data-gsec="rod">
+          <div class="honor-label"><span>낚싯대 마감 스킨</span><span style="color:#94a3b8;font-size:10px;">4짜 고급 · 5짜/랭킹 희귀 고정</span></div>
+          <div class="skin-grid" id="rodSkinGrid"></div>
+        </div>
+        <div class="honor-section" data-gsec="reel">
+          <div class="honor-label"><span>LB 스피닝 릴 마감</span><span style="color:#94a3b8;font-size:10px;">4짜 고급 · 5짜/랭킹 희귀 고정</span></div>
+          <div class="skin-grid" id="reelSkinGrid"></div>
+        </div>
+        <div class="honor-section" data-gsec="float">
+          <div class="honor-label"><span>구멍찌 도장 스킨</span><span style="color:#94a3b8;font-size:10px;">4K 우레탄 고시인성</span></div>
+          <div class="skin-grid" id="floatSkinGrid"></div>
+        </div>
+        <div class="honor-section" data-gsec="ruler">
+          <div class="honor-label"><span>계측자 리얼 스킨</span><span style="color:#94a3b8;font-size:10px;">공식 각인 포함</span></div>
+          <div class="skin-grid" id="rulerSkinGrid"></div>
+        </div>
+        <div class="honor-section" data-gsec="title">
+          <div class="honor-label"><span>명예 칭호</span><span id="honorTitleCount" style="color:#38bdf8;">1/7</span></div>
+          <div class="chip-wrap" id="honorTitleWrap"></div>
+        </div>
+      </div>
+      </div>
+
+      <button class="primary-btn" id="btnCloseGearBottom" type="button">닫기</button>
+    </div>
+  </div>
+
+  
+  <div class="ranked-bar" id="rankedBar"><span style="color:#e5c17d;font-size:10px;letter-spacing:0.06em;">MATCH</span><span class="rk-time" id="rkTime">4:15</span><span class="rk-me">나 <b id="rkMe">0.00kg</b></span><span class="rk-ai">vs <span id="rkAiName">AI</span></span><span class="rk-ot-bar" id="rkOtBar"></span></div>
+  <div class="rk-banner" id="rkBanner"></div>
+  <div class="modal-backdrop" id="rankedLobby">
+    <div class="rk-card">
+      <div class="creel-header" style="margin-bottom:6px;"><div class="creel-title">토너먼트 · 대전</div><button class="creel-close" id="btnRkClose" type="button">✕</button></div>
+      <div class="rk-tabs">
+        <button class="rk-tab active" id="tabRkSolo" type="button">솔로 토너먼트</button>
+        <button class="rk-tab" id="tabRkFriend" type="button">친구 대전</button>
+      </div>
+      <div id="paneRkSolo">
+        <div class="rk-nudge" id="rkGuestNudge" style="display:none;">
+          <span>기존 계정으로 로그인하면 G 랭킹에 기록돼요</span>
+          <button type="button" id="btnRkNudgeAuth">로그인</button>
+        </div>
+        <div class="rk-tier" id="rkTierBox"></div>
+        <div class="rk-rules" id="rkRules"></div>
+        <div class="rk-dur-row" id="rkDurRow">
+          <button class="rk-dur-btn active" id="btnRkDurStd" type="button" data-sec="255">정규전 · 4분 15초</button>
+          <button class="rk-dur-btn" id="btnRkDurQuick" type="button" data-sec="45">퀵테스트 · 45초</button>
+        </div>
+        <button class="primary-btn" id="btnRkEnter" type="button">입장 · 4분 15초 토너먼트</button>
+        <button class="rk-demo-btn" id="btnRkDemoV3" type="button">공식 검량 · 시상식 바로 체험</button>
+        <button class="rk-ghost" id="btnRkQuit" type="button" style="display:none;">포기하기 (패배 처리)</button>
+      </div>
+      <div id="paneRkFriend" style="display:none;">
+        <div class="fr-box">
+          <div class="fr-status" id="frStatus">방을 만들어 코드를 공유하거나,<br>친구에게 받은 4자리 코드로 입장하세요.</div>
+          <div class="fr-code" id="frCodeText" style="display:none;">----</div>
+          <div id="frIdleActions">
+            <button class="primary-btn" id="btnFrCreate" type="button" style="width:100%;margin-bottom:8px;">방 만들기 (코드 생성)</button>
+            <div class="fr-row">
+              <input class="fr-input" id="frCodeInput" type="text" inputmode="numeric" maxlength="4" placeholder="코드 4자리" />
+              <button class="fr-btn-sm" id="btnFrJoin" type="button">코드 입장</button>
+            </div>
+          </div>
+          <div id="frRoomActions" style="display:none;">
+            <div class="fr-row" style="justify-content:center;margin-bottom:8px;">
+              <button class="fr-btn-sub" id="btnFrCopy" type="button">초대 링크 복사</button>
+              <button class="fr-btn-sub" id="btnFrLeave" type="button">방 나가기</button>
+            </div>
+            <button class="primary-btn" id="btnFrStart" type="button" style="width:100%;" disabled>친구 입장 대기 중…</button>
+          </div>
+        </div>
+        <div class="rk-rules" style="margin-bottom:0;">
+          <b>실시간 친구 대전 규칙</b><br>
+          · 같은 4분 15초 타이머로 동시 낚시 (실시간 조과 중계)<br>
+          · 종료 후 공식 검량 (상위 3마리 총중량) · 대물상 · 행운상<br>
+          · 친선전으로 티어 점수는 변동되지 않습니다
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="rankedResult">
+    <div class="rk-card">
+      <div class="rk-head" id="rkResHead">승리</div>
+      <div class="rk-sub" id="rkResSub"></div>
+      <div id="rkResRows"></div>
+      <div class="rk-tier" id="rkResTier" style="margin-top:12px;"></div>
+      <div class="rk-res-actions">
+        <button class="primary-btn" id="btnRkBack" type="button">카페 로비로 돌아가기</button>
+        <button class="rk-res-again" id="btnRkAgain" type="button">바로 한 판 더</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="authModal">
+    <div class="rk-card">
+      <div class="creel-header" style="margin-bottom:8px;">
+        <div class="creel-title" id="authModalTitle">조사 계정</div>
+        <button class="creel-close" id="btnCloseAuth" type="button">✕</button>
+      </div>
+      <div id="authFormWrap">
+        <div class="rk-tabs">
+          <button class="rk-tab active" id="tabAuthLogin" type="button">로그인</button>
+          <button class="rk-tab" id="tabAuthSignup" style="display:none" type="button">계정 만들기</button>
+        </div>
+        <div class="auth-field">
+          <p style="color:#a6e6ee;font-size:13px">기존 아이디를 쓰세요. G 장비와 CR, 랭킹은 새로 시작해요. 게스트 기록은 따로 보관돼요.</p><label for="authUser">아이디 (영문·숫자 3~16자)</label>
+          <input class="auth-input" id="authUser" type="text" autocomplete="username" maxlength="16" placeholder="예: angler77" />
+        </div>
+        <div class="auth-field">
+          <label for="authPass">비밀번호 (4자 이상)</label>
+          <input class="auth-input" id="authPass" type="password" autocomplete="current-password" maxlength="32" placeholder="비밀번호 입력" />
+        </div>
+        <div class="auth-field" id="authNickField" style="display:none;">
+          <label for="authNick">조사 닉네임 (필수 · 2~8자)</label>
+          <input class="auth-input" id="authNick" type="text" maxlength="8" placeholder="예: 바다조사" />
+        </div>
+        <div class="auth-msg" id="authMsg"></div>
+        <button class="primary-btn" id="btnAuthSubmit" type="button" style="width:100%;">로그인 · 데이터 불러오기</button>
+      </div>
+      <div id="authLoggedWrap" style="display:none;">
+        <div class="fr-box" style="margin-bottom:10px;">
+          <div style="font-size:15px;font-weight:800;color:#f8fafc;" id="authLoggedNick">조사</div>
+          <div style="font-size:12px;color:#94a3b8;margin-top:3px;" id="authLoggedId">@id · 클라우드 동기화 중</div>
+        </div>
+        <div class="auth-field">
+          <label for="authEditNick">닉네임 변경</label>
+          <div class="fr-row" style="margin-top:0;">
+            <input class="auth-input" id="authEditNick" type="text" maxlength="8" placeholder="새 닉네임" style="padding:8px 10px;font-size:13px;" />
+            <button class="fr-btn-sm" id="btnAuthSaveNick" type="button">저장</button>
+          </div>
+        </div>
+        <div class="auth-msg" id="authLoggedMsg"></div>
+        <button class="primary-btn" id="btnCloudSyncNow" type="button" style="width:100%;margin-bottom:8px;">지금 클라우드 저장</button>
+        <button class="rk-ghost" id="btnAuthLogout" type="button">로그아웃 (게스트 전환)</button>
+      </div>
+    </div>
+  </div>
+  <div class="arena-layer" id="arenaLayer"><div class="arena-loading" id="arenaLoading">공식 계측장 입장 중…<small>어창 조과를 집계하고 있어요</small></div></div>
+
+  
+  
+
+  
+  <div class="modal-backdrop" id="nickOnboardModal" style="z-index:96;">
+    <div class="rk-card" style="max-width:330px;">
+      <div class="creel-header" style="margin-bottom:6px;">
+        <div class="creel-title">조사 닉네임 설정</div>
+      </div>
+      <div style="font-size:12px;color:#94a3b8;line-height:1.45;margin-bottom:12px;">
+        라운지 채팅과 주간 랭킹에 표시될 나만의 조사 이름을 정해 주세요.
+      </div>
+      <div class="auth-field" style="margin-bottom:8px;">
+        <label for="onboardNickInput">닉네임 (2~8자)</label>
+        <input class="auth-input" id="onboardNickInput" type="text" maxlength="8" placeholder="예: 파도대장" autocomplete="off" />
+      </div>
+      <div class="auth-msg" id="onboardNickMsg"></div>
+      <button class="primary-btn" id="btnOnboardNickSave" type="button" style="width:100%;margin-top:4px;">이 이름으로 시작하기</button>
+      <div class="tg-foot-row" style="margin-top:10px;">
+        <button type="button" class="tg-link" id="btnOnboardToLogin">이미 계정이 있어요 (로그인)</button>
+      </div>
+    </div>
+  </div>
+  <div id="cafeLobby" class="cafe-lobby" data-theme="yeosu_dawn" aria-label="ON THE LINE 오션뷰 카페 로비">
+    <canvas id="lobbyLifeCanvas" class="lobby-life-canvas" aria-hidden="true"></canvas>
+    
+    <div class="cafe-stage">
+    <div class="cafe-shore-layer"></div>
+    <canvas id="lobbyAnglerCanvas" class="lobby-angler-canvas" aria-hidden="true"></canvas>
+    <div class="cafe-harbor-lights" aria-hidden="true">
+      
+      <span class="hb-dot hb-win hb-port" style="left:11.5%;top:62.5%;"></span>
+      <span class="hb-dot hb-win hb-port" style="left:15.2%;top:63.4%;"></span>
+      <span class="hb-dot hb-win hb-port" style="left:38.5%;top:63.8%;"></span>
+      <span class="hb-dot hb-win hb-port" style="left:45.4%;top:64.0%;"></span>
+      <span class="hb-dot hb-win hb-port" style="left:70.5%;top:63.5%;"></span>
+      <span class="hb-dot hb-win hb-port" style="left:84.8%;top:63.9%;"></span>
+      
+      <span class="hb-dot hb-win hb-land" style="left:17.4%;top:59.2%;"></span>
+      <span class="hb-dot hb-win hb-land" style="left:44.6%;top:61.6%;"></span>
+      <span class="hb-dot hb-win hb-land" style="left:57.6%;top:61.9%;"></span>
+      <span class="hb-dot hb-win hb-land" style="left:67.9%;top:60.6%;"></span>
+      <span class="hb-dot hb-win hb-land" style="left:79.3%;top:60.9%;"></span>
+    </div>
+    <div class="cafe-window-frame"></div>
+    <div class="cafe-light-fx" aria-hidden="true"></div>
+    <div class="cafe-lamp-glow" aria-hidden="true"><i class="lg l1"></i><i class="lg l2"></i><i class="lg l3"></i></div>
+    </div>
+
+    <div class="cafe-top">
+      <button type="button" class="cafe-profile-btn" id="btnCafeProfile">
+        <span id="cafeProfilePlate" class="np-plate"></span>
+      </button>
+      <div class="cafe-top-right">
+        <button type="button" class="cafe-chip" id="btnCafeViewToggle">
+          <span id="cafeViewText">갯바위 · 새벽</span>
+          <span style="opacity:0.65;">▾</span>
+        </button>
+        <button type="button" class="cafe-chip icon-only fs-toggle-btn" id="btnCafeFs" aria-label="전체화면 전환" title="전체화면"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
+        <button type="button" class="cafe-chip icon-only" id="btnCafeSound" aria-label="사운드"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button>
+        <button type="button" class="cafe-chip icon-only" id="btnCafeSys" aria-label="메뉴"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+
+        <div class="cafe-view-pop" id="cafeViewPop">
+          <div class="cafe-pop-label">출조 포인트</div>
+          <div class="cafe-pop-spots" id="cafeSpotBtns">
+            <button type="button" class="cafe-pop-btn active" data-spot="dolsan_rock">갯바위</button>
+            <button type="button" class="cafe-pop-btn" data-spot="dolsan_pension">해상펜션</button>
+          </div>
+          <div class="cafe-pop-label">창밖 바다 시간대</div>
+          <div class="cafe-pop-times" id="cafeThemeBtns">
+            <button type="button" class="cafe-pop-btn active" data-theme="yeosu_dawn">새벽</button>
+            <button type="button" class="cafe-pop-btn" data-theme="yeosu_clear_day">낮</button>
+            <button type="button" class="cafe-pop-btn" data-theme="yeosu_sunset">노을</button>
+            <button type="button" class="cafe-pop-btn" data-theme="yeosu_rough_swell">너울</button>
+            <button type="button" class="cafe-pop-btn" data-theme="yeosu_night_lamp">밤</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cafe-bottom">
+      <div class="cafe-chat" id="cafeChatBox">
+        <div class="cafe-chat-head">
+          <span class="cafe-chat-live"><span class="cafe-chat-dot"></span><span>ON THE LINE · 오션 라운지</span></span>
+          <div class="cafe-chat-head-right">
+            <button type="button" class="cafe-presence-pill" id="btnCafePresence" aria-label="현재 라운지 접속자 보기">
+              <span class="cp-dot"></span>
+              <span id="cafePresenceCount">1</span>
+            </button>
+            <div class="cafe-presence-pop" id="cafePresencePop">
+              <div class="cp-pop-title"><span>라운지 접속 중</span><span id="cpPopNum">1명</span></div>
+              <div class="cp-pop-list" id="cpPopList"></div>
+            </div>
+            <button type="button" class="cafe-chat-opacity-btn" id="btnCafeChatOpacity" aria-label="채팅창 투명도 조절" title="채팅창 투명도">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 7.5l6.5 6.5"/><path d="M12 13l4.5 4.5"/></svg>
+              <span id="cafeChatOpacityVal">16%</span>
+            </button>
+            <button type="button" class="cafe-chat-toggle" id="btnCafeChatToggle">접기</button>
+          </div>
+        </div>
+        <div class="cafe-chat-body" id="cafeChatList">
+          <div class="cafe-chat-empty">출조 전 조사님들과 여유롭게 대화해 보세요.</div>
+        </div>
+        <form class="cafe-chat-form" id="cafeChatForm">
+          <input type="text" class="cafe-chat-input" id="cafeChatInput" maxlength="80" placeholder="라운지 메시지 입력..." autocomplete="off" enterkeyhint="send" />
+          <button type="submit" class="cafe-chat-send" id="btnCafeChatSend">전송</button>
+        </form>
+      </div>
+
+      <div class="cafe-dock">
+        <div class="cafe-main-row">
+          <button type="button" class="cafe-go-btn free" id="btnCafeGoFree">
+            <span class="cafe-go-title">자유 낚시 출조</span>
+            <span class="cafe-go-sub">자유로운 바다 찌낚시</span>
+          </button>
+          <button type="button" class="cafe-go-btn ranked" id="btnCafeGoRanked">
+            <span class="cafe-go-title" id="cafeRkTitle">토너먼트 · 대전</span>
+            <span class="cafe-go-sub" id="cafeRkSub">4분 15초 낚시 + 총중량 검량</span>
+          </button>
+        </div>
+        <div class="cafe-sub-row">
+          <button type="button" class="cafe-sub-btn" id="btnCafeCreel"><span>조과 어망</span><span class="cafe-sub-badge" id="cafeCreelBadge"></span></button>
+          <button type="button" class="cafe-sub-btn" id="btnCafeSkins"><span>라커룸 · 상점</span><span class="cafe-sub-badge" id="cafeCrBadge" style="color:#fde047;">0 CR</span><span class="cafe-sub-dot" id="cafeSkinDot"></span></button>
+          <button type="button" class="cafe-sub-btn" id="btnCafeRank"><span>주간 랭킹</span><span class="cafe-sub-badge" id="cafeRankBadge"></span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-backdrop" id="cfgPinModal" style="z-index:92;">
+    <div class="menu-card" style="max-width:300px;">
+      <div class="creel-header" style="margin-bottom:8px;">
+        <div class="creel-title">인증 코드</div>
+        <button class="creel-close" id="btnCloseCfgPin" type="button">✕</button>
+      </div>
+      <input type="password" inputmode="numeric" id="cfgPinInput" class="nick-input" maxlength="12" placeholder="코드 입력" style="text-align:center;letter-spacing:0.25em;margin-bottom:10px;" />
+      <button type="button" class="primary-btn" id="btnCfgPinSubmit">확인</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="cfgPanelModal" style="z-index:93;">
+    <div class="menu-card" style="max-width:340px;">
+      <div class="creel-header" style="margin-bottom:6px;">
+        <div class="creel-title">프리뷰 컨트롤</div>
+        <button class="creel-close" id="btnCloseCfgPanel" type="button">✕</button>
+      </div>
+      <div style="font-size:11px;color:#fbbf24;margin-bottom:6px;" id="cfgPreviewNote">프리뷰 활성 시 클라우드 저장이 자동 일시정지됩니다.</div>
+      <div class="cfg-grid" id="cfgTierGrid"></div>
+      <div class="set-btn-row" style="margin-top:8px;">
+        <button type="button" class="set-btn" id="btnCfgUnlockAll">전체 스킨·칭호 해금</button>
+        <button type="button" class="set-btn" id="btnCfgRestore">원래 기록 복구</button>
+      </div>
+      <button type="button" class="primary-btn" id="btnCloseCfgPanelBottom" style="margin-top:10px;">닫기</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="menuModal">
+    <div class="menu-card menu-v18">
+      <div class="creel-header" style="margin-bottom:12px;">
+        <div class="creel-title menu-brand-title">ON THE LINE <span>· MENU</span></div>
+        <button class="creel-close" id="btnCloseMenu" type="button" aria-label="메뉴 닫기">✕</button>
+      </div>
+      <div class="menu-profile-strip" id="menuProfileStrip">
+        <div class="mp-left">
+          <div class="mp-name" id="mpName">갯바위조사</div>
+          <div class="mp-sub" id="mpSub">게스트 · 이 기기만 저장</div>
+        </div>
+        <div class="mp-btns">
+          <button class="mp-btn" id="btnMpNick" type="button">닉네임</button>
+          <button class="mp-btn accent" id="btnMpAuth" type="button">로그인</button>
+        </div>
+      </div>
+
+      <div class="menu-grid-3">
+        <button class="menu-tile" id="menuBtnSeason" type="button">
+          <span class="menu-tile-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a3 3 0 0 0 3 3"/><path d="M17 6h3v2a3 3 0 0 1-3 3"/></svg>
+          </span>
+          <span class="menu-tile-body">
+            <span class="menu-tile-title">주간 랭킹</span>
+            <span class="menu-tile-sub" id="menuSubRank">시즌 1</span>
+          </span>
+        </button>
+
+        <button class="menu-tile" id="menuBtnGear" type="button">
+          <span class="menu-tile-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M12 4v16"/><path d="M8 10v4"/><path d="M16 10v4"/></svg>
+          </span>
+          <span class="menu-tile-body">
+            <span class="menu-tile-title">라커룸</span>
+            <span class="menu-tile-sub">장비·스킨·칭호</span>
+          </span>
+        </button>
+
+        <button class="menu-tile" id="menuBtnCreel" type="button">
+          <span class="menu-tile-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-6 11-6c4 0 7 2.5 9 6-2 3.5-5 6-9 6-7 0-11-6-11-6Z"/><circle cx="15.5" cy="11" r="1.2" fill="currentColor" stroke="none"/><path d="M4.5 9.5 2 7v10l2.5-2.5"/></svg>
+          </span>
+          <span class="menu-tile-body">
+            <span class="menu-tile-title">조과 어망</span>
+            <span class="menu-tile-sub" id="menuSubCreel">0마리</span>
+          </span>
+        </button>
+
+        <button class="menu-tile active" id="menuBtnSound" type="button">
+          <span class="menu-tile-icon" id="menuIconSound" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9.5 9.5 0 0 1 0 14"/></svg>
+          </span>
+          <span class="menu-tile-body">
+            <span class="menu-tile-title">사운드</span>
+            <span class="menu-tile-sub" id="menuSubSound">켜짐</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="menu-theme-section">
+        <div class="honor-label" style="margin-bottom:0;">
+          <span>출조 포인트 · 시간대</span>
+          <span id="menuThemeName" style="color:#e5c07b;">갯바위 · 새벽</span>
+        </div>
+        <div class="menu-spot-row" id="menuSpotRow">
+          <button class="menu-spot-btn active" data-spot="dolsan_rock" type="button">갯바위</button>
+          <button class="menu-spot-btn" data-spot="dolsan_pension" type="button">해상낚시펜션</button>
+        </div>
+        <div class="menu-theme-row" id="menuThemeRow">
+          <button class="menu-theme-btn active" data-theme="yeosu_dawn" type="button"><span>새벽</span></button>
+          <button class="menu-theme-btn" data-theme="yeosu_clear_day" type="button"><span>낮</span></button>
+          <button class="menu-theme-btn" data-theme="yeosu_sunset" type="button"><span>노을</span></button>
+          <button class="menu-theme-btn" data-theme="yeosu_rough_swell" type="button"><span>너울</span></button>
+          <button class="menu-theme-btn" data-theme="yeosu_night_lamp" type="button"><span>밤</span></button>
+        </div>
+        <div class="bite-inline-strip">
+          <span>현재 입질 지수</span>
+          <span id="menuBiteInfo" style="color:#e5c07b;font-weight:700;"></span>
+        </div>
+      </div>
+
+      <div class="menu-foot-row">
+        <button class="menu-sys-btn" id="btnReturnLobby" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5.5h5V20"/></svg>
+          <span>로비</span>
+        </button>
+        <button class="menu-sys-btn" id="btnOpenSysSettings" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          <span>설정</span>
+        </button>
+        <button class="primary-btn" id="btnCloseMenuBottom" type="button">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-backdrop" id="sysSettingsModal" style="z-index:74;">
+    <div class="menu-card">
+      <div class="creel-header" style="margin-bottom:10px;">
+        <div class="creel-title" id="sysSettingsTitle" style="user-select:none;">시스템 설정</div>
+        <div id="sysSettingsSecret" aria-hidden="true" style="flex:1;align-self:stretch;min-height:36px;margin:0 8px;user-select:none;-webkit-tap-highlight-color:transparent;"></div>
+        <button class="creel-close" id="btnCloseSysSettings" type="button">✕</button>
+      </div>
+      <div class="menu-theme-section" id="menuSettings" style="margin-top:0;border-top:none;padding-top:0;">
+        <div class="honor-label" style="margin:2px 0 6px;">
+          <span>조작 · 손맛</span><span></span>
+        </div>
+        <div class="set-row">
+          <span class="set-name">자이로 감도</span>
+          <input id="setGyroSens" type="range" min="60" max="160" step="5" value="100">
+          <span class="set-val" id="setGyroSensVal">100%</span>
+        </div>
+        <div class="set-row">
+          <span class="set-name">진동 강도</span>
+          <input id="setHaptic" type="range" min="0" max="150" step="10" value="100">
+          <span class="set-val" id="setHapticVal">100%</span>
+        </div>
+        <div class="set-btn-row">
+          <button class="set-btn" id="setLefty" type="button">왼손잡이 HUD</button>
+          <button class="set-btn" id="btnRecalib" type="button">센서 재보정</button>
+        </div>
+
+        <div class="honor-label" style="margin:14px 0 6px;">
+          <span>화면 · 안내</span><span></span>
+        </div>
+        <div class="set-name" style="margin:2px 0 6px;">HUD 표시</div>
+        <div class="set-btn-row hud-mode-row">
+          <button class="set-btn" id="setHudGuide" type="button">가이드</button>
+          <button class="set-btn" id="setHudStd" type="button">기본</button>
+          <button class="set-btn" id="setHudMin" type="button">최소</button>
+        </div>
+        <div class="set-note hud-mode-note">가이드: 조작 힌트 · 기본: 지금 화면 · 최소: 위험할 때만 게이지</div>
+        <div class="set-btn-row">
+          <button class="set-btn" id="setLowfx" type="button">저사양 모드</button>
+          <button class="set-btn" id="btnTutorial" type="button">튜토리얼 다시보기</button>
+        </div>
+
+        <details class="sys-adv-details">
+          <summary>고급 · 테스트 도구</summary>
+          <div class="sys-adv-body">
+            <div class="set-btn-row">
+              <button class="set-btn" id="menuBtnQuick" type="button">⚡ 바로 파이팅</button>
+              <button class="set-btn" id="setDebug" type="button">디버그 HUD</button>
+              <button class="set-btn" id="btnHapticTest" type="button">진동 테스트</button>
+            </div>
+            <div class="set-note" id="setHapticBackend"></div>
+          </div>
+        </details>
+      </div>
+      <button class="primary-btn" id="btnCloseSysSettingsBottom" type="button" style="margin-top:12px;">완료</button>
+    </div>
+  </div>
+</div>
+<script src="js/app.min.js?v=5d3fefa"></script>
+
+</body>
+</html>
