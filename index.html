@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#061522" />
 <title>ON THE LINE G · 바다낚시 시뮬레이터</title>
 <meta name="author" content="NoJam25 Studio">
-<link rel="stylesheet" href="css/app.min.css?v=454bc73">
+<link rel="stylesheet" href="css/app.min.css?v=4735637">
 <meta name="copyright" content="© 2026 NoJam25 Studio. All rights reserved.">
   <script src="vendor/supabase.min.js"></script>
 </head>
@@ -784,6 +784,11 @@
           <span class="set-val" id="setGyroSensVal">100%</span>
         </div>
         <div class="set-row">
+          <span class="set-name">자이로 좌우</span>
+          <button class="set-btn" id="setGyroFlip" type="button" aria-pressed="false">좌우 반전 OFF</button>
+          <span class="set-val" id="gyroDirection" style="width:68px;text-align:center">센서 대기</span>
+        </div>
+        <div class="set-row">
           <span class="set-name">진동 강도</span>
           <input id="setHaptic" type="range" min="0" max="150" step="10" value="100">
           <span class="set-val" id="setHapticVal">100%</span>
@@ -825,6 +830,6 @@
     </div>
   </div>
 </div>
-<script src="js/app.min.js?v=454bc73"></script>
+<script src="js/app.min.js?v=4735637"></script>
 </body>
 </html>
