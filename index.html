@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#061522" />
 <title>ON THE LINE G · 바다낚시 시뮬레이터</title>
 <meta name="author" content="NoJam25 Studio">
-<link rel="stylesheet" href="css/app.min.css?v=5427e65">
+<link rel="stylesheet" href="css/app.min.css?v=5ed5c4f">
 <meta name="copyright" content="© 2026 NoJam25 Studio. All rights reserved.">
   <script src="vendor/supabase.min.js"></script>
 </head>
@@ -24,6 +24,7 @@
       <div class="title-sub">바다낚시 시뮬레이터</div>
     </div>
     <div class="title-gate" id="titleGate">
+      <progress id="gLoad" max="100" aria-label="게임 불러오는 중"></progress>
       <div class="tg-brand-line">
         <span>ON THE LINE G</span>
         <span class="tg-sync-tag" id="tgSyncTag" style="display:none;">CLOUD SYNC</span>
@@ -267,7 +268,8 @@
           <span class="merchant-cr" id="merchantCr">+0 CR</span>
         </div>
       </div>
-      <button class="primary-btn" id="btnRetry" type="button">확인</button>
+      <details id="gReport" class="g-group"><summary>파이팅 기록</summary><p></p></details>
+      <div class="g-controls"><button class="primary-btn" id="btnRetry" type="button">확인</button><button id="gRecast" class="gold" type="button">판매 후 같은 자리로 던지기</button></div>
     </div>
   </div>
 
@@ -330,9 +332,9 @@
   <div class="modal-backdrop" id="gearModal">
     <div class="season-card">
       <div class="creel-header" style="margin-bottom:10px;gap:8px;">
-        <div class="creel-title" style="white-space:nowrap;">라커룸 · 상점</div>
+        <div class="creel-title" style="white-space:nowrap;">라커룸</div>
         <div style="display:flex;align-items:center;gap:7px;flex-shrink:0;">
-          <span class="rpg-wallet" id="rpgWalletVal">💰 0 CR</span>
+          <span id="gParts"></span><span class="rpg-wallet" id="rpgWalletVal">💰 0 CR</span>
           <button class="creel-close" id="btnCloseGear" type="button">✕</button>
         </div>
       </div>
@@ -806,6 +808,7 @@
           <button class="set-btn" id="btnTutorial" type="button">튜토리얼 다시보기</button>
         </div>
 
+        <details id="gLast" class="g-group"><summary>최근 파이팅 기록</summary><p>아직 기록이 없습니다.</p></details>
         <details class="sys-adv-details">
           <summary>고급 · 테스트 도구</summary>
           <div class="sys-adv-body">
@@ -822,7 +825,6 @@
     </div>
   </div>
 </div>
-<script src="js/app.min.js?v=5427e65"></script>
-
+<script src="js/app.min.js?v=5ed5c4f"></script>
 </body>
 </html>
